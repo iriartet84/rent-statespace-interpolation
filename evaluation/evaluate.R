@@ -2,11 +2,11 @@ script <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[1])
 root <- dirname(dirname(normalizePath(script, mustWork = TRUE)))
 source(file.path(root, "R", "rpackage_statespace.R"))
 source(file.path(root, "R", "run_ssrent.R"))
-source(file.path(root, "evaluation", "R", "evaluation_report.R"))
+source(file.path(root, "evaluation", "evaluation_report.R"))
 
 # Read the input and holdout year
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 2L) stop("Usage: Rscript estimate/evaluate.R input.csv holdout_year")
+if (length(args) != 2L) stop("Usage: Rscript evaluation/evaluate.R input.csv holdout_year")
 dat <- read_rent_data(args[1])
 target <- suppressWarnings(as.numeric(args[2]))
 k <- target_periods(dat, target)

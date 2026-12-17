@@ -4,14 +4,14 @@ The state-space model estimates regional rent relatives for a missing period suc
 
 ## Run the estimation and evaluation
 
-Run these commands from this folder with base R. Replace the CSV path with your own.
+Run these commands from this folder with base R. Replace the CSV path with your own. The default model frequency is monthly.
 
 ```sh
 Rscript R/run_ssrent.R "path/to/observed_data.csv" 2018
-Rscript estimate/evaluate.R "path/to/observed_data.csv" 2017
+Rscript evaluation/evaluate.R "path/to/observed_data.csv" 2017
 ```
 
-For estimation, include observed rents on both sides of the gap for each kraj. Omit unobserved rent rows or leave their values blank. The estimation defaults to 2018 if you omit the year. For evaluation, supply a year with observed rents and keep those rows in the input CSV.
+For interpolation, include observed rents on both sides of the gap for each kraj. Omit unobserved rent rows or leave their values blank. The estimation defaults to 2018 if you omit the year. For evaluation, supply a year with observed rents and keep those rows in the input CSV so the script can compare them with the estimates.
 
 ## Prepare the real-data CSV
 
@@ -48,13 +48,26 @@ Edit the settings at the top of `R/run_ssrent.R`. Both commands use these settin
 
 ## Read the outputs
 
-Both commands write to `output/` after fitting your CSV.
+Both commands write to `output/` after fitting your CSV. Generated files in this folder are ignored by Git. Running the same command for the same year replaces its outputs.
 
 - `output/rent_estimates_2018.csv` gives one estimate per model period and kraj. It includes the smoothed log rent relative, its standard error, an index and a 95% interval conditional on the fitted parameters. `rent_used` identifies where an observed rent entered the fit. `bracketed` identifies where that kraj has observed rents before and after the period.
-- `output/holdout_2017.pdf` and the matching `_detail.csv` and `_summary.csv` report the comparison with observed rents. The test removes the selected year's rent observations, refits using all other years and scores the cells with observed rents. RMSE and bias are in log-rent-relative units. Coverage allows for the measurement error of the held-out rents. `rmse_bracketed` scores the subset with observed rents on both sides, when available. If 2017 is the earliest observed rent year, its RMSE measures a one-sided test.
-- A convergence code of 0 indicates that the optimiser converged. Running the same command for the same year replaces its outputs.
+- `output/holdout_2017.pdf` plots estimated against observed log rent relatives and reports the holdout scores. The test removes the selected year's rent observations, retains the other series and refits the model.
+- `output/holdout_2017_detail.csv` includes one row per model period and kraj in the holdout year, with observed rent, its standard error, the estimation error and interval coverage where an observed rent is available.
+- `output/holdout_2017_summary.csv` reports the number of scored cells, bias, RMSE, 95% interval coverage and convergence code. RMSE and bias use log-rent-relative units. Coverage allows for the measurement error of the held-out rents. `rmse_bracketed` scores the subset with observed rents on both sides of the held-out period, when available. If 2017 is the earliest observed rent year, its RMSE measures a one-sided test.
+- A convergence code of 0 indicates that the optimiser converged.
 
 For a valid holdout, rebuild any input derived from the held-out rents without those observations. If the GAM or LOESS cannot be rebuilt, drop its rows from the CSV used for evaluation.
+
+## Run with the simulated data
+
+If you have the monthly simulation CSV from the companion state-space project, pass its path to both commands with the default monthly settings. The input is supplied separately from this repository.
+
+```sh
+Rscript R/run_ssrent.R "path/to/simulated_long_monthly.csv" 2018
+Rscript evaluation/evaluate.R "path/to/simulated_long_monthly.csv" 2021
+```
+
+The simulation has eight kraje and observed rents from 2019 through 2023. The 2018 estimates therefore use later rent observations, and the 2021 holdout has observed rents on both sides. Each command produces 96 monthly kraj rows in its estimate or detail CSV. The holdout also produces a summary CSV and PDF.
 
 ## Files to use
 
@@ -63,5 +76,5 @@ For a valid holdout, rebuild any input derived from the held-out rents without t
 | Your own input CSV | Provide the observed data, standard errors and frequencies. Keep it wherever you prefer and pass its path to both commands. |
 | `R/run_ssrent.R` | Set the frequency, kraje and extra variables at the top. Pass the input path and target year on the command line. |
 | `R/rpackage_statespace.R` | Shared model, filter and smoother. Edit this file only to change the model specification. |
-| `estimate/evaluate.R` | Run this file with the input path and holdout year. |
-| `evaluation/R/evaluation_report.R` | Edit this file only to change the PDF report layout. |
+| `evaluation/evaluate.R` | Run this file with the input path and holdout year. |
+| `evaluation/evaluation_report.R` | Edit this file only to change the PDF report layout. |
